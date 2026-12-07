@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spinning Vinyl Generator</title>
+<style>
+  :root { --bg:#f4f2ee; --card:#fff; --ink:#1d1c1a; --soft:#6d6a64; --line:#d9d5cd; --accent:#d85a30; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { margin:0 0 24px; font-size:26px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:16px; }
+  .drops { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .drop { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+          min-height:170px; padding:12px; border:2px dashed var(--line); border-radius:10px; }
+  .drop:focus-within, .drop.over { border-color:var(--accent); }
+  .drop input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+  .drop img { width:110px; height:110px; object-fit:cover; margin-bottom:8px; display:none; }
+  .drop.round img { border-radius:50%; }
+  .drop small, .hint { color:var(--soft); }
+  .drop.audio { grid-column:1/-1; min-height:80px; }
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .choices label { border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  .choices label:has(:checked) { border-color:var(--accent); background:#fbeee9; }
+  input[type=number] { width:100px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  button { width:100%; padding:14px; border:0; border-radius:10px; background:var(--accent); color:#fff; font:600 16px system-ui; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); margin-bottom:8px; }
+  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-bottom:16px; }
+  .fields label { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .fields input[type=text], .fields textarea, .fields select { width:100%; padding:7px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  progress { width:100%; height:10px; accent-color:var(--accent); }
+  #results video, #results img { max-width:100%; max-height:520px; display:block; margin:8px auto; border:1px solid var(--line); }
+  #results a { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 24px; padding:14px;
+               border-radius:10px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none; }
+  #results a:hover, #results a:focus-visible { background:var(--accent); }
+  [hidden] { display:none !important; }
+  @media (max-width:520px) { .drops { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spinning Vinyl Generator</h1>
+  <form id="form">
+    <section>
+      <h2>1. Your files</h2>
+      <div class="drops">
+        <label class="drop"><img alt=""><strong>Cover</strong><small>square image (1:1)</small>
+          <input type="file" name="cover" accept="image/*" required></label>
+        <label class="drop round"><img alt=""><strong>Record label</strong><small>optional: otherwise made from the cover</small>
+          <input type="file" name="label" accept="image/*"></label>
+        <label class="drop audio"><strong>Audio (optional)</strong><small>MP3, WAV, M4A, OGG, FLAC</small>
+          <input type="file" name="audio" accept="audio/*"></label>
+      </div>
+      <p><label>Needle drop sound
+        <select name="needle">
+          <option value="">None</option>
+          <option value="rich">Rich (2.8 s)</option>
+          <option value="simple">Simple (2.2 s)</option>
+        </select></label><br>
+        <small class="hint">Replaces the silence at the start of the audio (MP4 and WebM).</small></p>
+    </section>
+    <section>
+      <h2>2. Outputs</h2>
+      <div class="choices">
+        <label><input type="checkbox" name="outputs" value="mp4" checked> MP4 video</label>
+        <label><input type="checkbox" name="outputs" value="webm"> WebM video</label>
+        <label><input type="checkbox" name="outputs" value="gif"> GIF (no sound)</label>
+        <label><input type="checkbox" name="outputs" value="png"> PNG still</label>
+      </div>
+      <h2>Format</h2>
+      <div class="choices">
+        <label><input type="radio" name="format" value="original" checked> Original <small class="hint">2:1 · 1504×754</small></label>
+        <label><input type="radio" name="format" value="square"> Instagram / Facebook square <small class="hint">1:1 · 1080×1080</small></label>
+        <label><input type="radio" name="format" value="portrait"> Instagram portrait <small class="hint">4:5 · 1080×1350</small></label>
+        <label><input type="radio" name="format" value="vertical"> Stories, Reels, TikTok, Shorts <small class="hint">9:16 · 1080×1920</small></label>
+        <label><input type="radio" name="format" value="landscape"> YouTube <small class="hint">16:9 · 1920×1080</small></label>
+        <label><input type="radio" name="format" value="link"> Facebook, LinkedIn, X wide <small class="hint">1.91:1 · 1200×628</small></label>
+      </div>
+      <h2>Speed</h2>
+      <div class="choices">
+        <label><input type="radio" name="speed" value="33" checked> 33⅓ RPM</label>
+        <label><input type="radio" name="speed" value="45"> 45 RPM</label>
+      </div>
+      <h2>Video length</h2>
+      <input type="number" name="duration" min="1" max="900" step="0.1" aria-label="Length in seconds"> seconds
+      <div class="hint">Leave empty: length of the audio, or 18 s without audio. 15 minutes maximum.</div>
+    </section>
+    <section>
+      <h2>3. Background</h2>
+      <div class="choices">
+        <label><input type="radio" name="background" value="white"> White</label>
+        <label><input type="radio" name="background" value="blur" checked> Blurred cover</label>
+        <label><input type="radio" name="background" value="color"> Colour
+          <input type="color" name="background_color" value="#1d2b3a" aria-label="Background colour"></label>
+      </div>
+    </section>
+    <section>
+      <h2>4. Text (optional)</h2>
+      <div class="fields">
+        <label>Title <input type="text" name="title" maxlength="80"></label>
+        <label>Subtitle <input type="text" name="subtitle" maxlength="120"></label>
+        <label>Font <select name="font"></select></label>
+        <label>Or upload a font (TTF, OTF) <input type="file" name="font_file" accept=".ttf,.otf"></label>
+        <label>Colour <input type="color" name="color" value="#222222"></label>
+        <label>Size <input type="range" name="size" min="0.5" max="2" step="0.1" value="1"></label>
+      </div>
+      <h2>Placement</h2>
+      <div class="choices">
+        <label><input type="checkbox" name="placements" value="above"> Above</label>
+        <label><input type="checkbox" name="placements" value="below" checked> Below</label>
+        <label><input type="checkbox" name="placements" value="cover_top"> Top of the cover</label>
+        <label><input type="checkbox" name="placements" value="cover_bottom"> Bottom of the cover</label>
+        <label><input type="checkbox" name="placements" value="label"> On the record (spins)</label>
+      </div>
+      <label><input type="checkbox" name="outline"> Outline for readability</label>
+    </section>
+    <section>
+      <h2>5. Curved vinyl text</h2>
+      <p><label><input type="checkbox" name="ring"> Ring of text around the record label</label></p>
+      <div class="fields">
+        <label>Top <input type="text" name="ring_top" maxlength="60" value="HIGH FIDELITY STEREO"></label>
+        <label>Bottom <input type="text" name="ring_bottom" maxlength="60" value="ALL RIGHTS RESERVED"></label>
+        <label>Left <input type="text" name="ring_left" maxlength="60" value="SIDE A"></label>
+        <label>Right <input type="text" name="ring_right" maxlength="60" value="33⅓ RPM"></label>
+        <label>Ring colour <input type="color" name="band" value="#111111"></label>
+        <label>Text colour <input type="color" name="ring_color" value="#e8c56a"></label>
+      </div>
+      <div class="hint">Uses the font chosen in step 4.</div>
+    </section>
+    <section>
+      <h2>6. Real record label</h2>
+      <div class="choices">
+        <label><input type="radio" name="blocks" value="auto" checked> Auto (without a label image)</label>
+        <label><input type="radio" name="blocks" value="always"> Always</label>
+        <label><input type="radio" name="blocks" value="never"> Never</label>
+      </div>
+      <div class="fields">
+        <label>Title <input type="text" name="block_title" maxlength="60" placeholder="otherwise the one from step 4"></label>
+        <label>Artist <input type="text" name="block_artist" maxlength="60" placeholder="otherwise the subtitle"></label>
+        <label>Side <input type="text" name="block_side" maxlength="20" value="SIDE A"></label>
+        <label>Catalogue number <input type="text" name="block_reference" maxlength="20" placeholder="e.g. ABC-001"></label>
+      </div>
+      <div class="fields">
+        <label>Track list or credits (6 lines maximum)
+          <textarea name="block_tracks" rows="6" maxlength="500" placeholder="1. First track  3:24"></textarea></label>
+      </div>
+      <div class="hint">The chosen speed and “Stereo” are added automatically. Empty fields stay empty.</div>
+    </section>
+    <button type="submit" value="preview" class="secondary">Preview (still image)</button>
+    <button type="submit">Generate</button>
+  </form>
+  <section id="status" hidden aria-live="polite" style="margin-top:16px">
+    <div id="message"></div>
+    <progress id="bar" max="1" value="0"></progress>
+    <div id="results"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+document.querySelectorAll('.drop').forEach(zone => {
+  const input = zone.querySelector('input'), img = zone.querySelector('img'), info = zone.querySelector('small');
+  const hint = info.textContent;
+  input.addEventListener('change', () => {
+    const f = input.files[0];
+    info.textContent = f ? f.name : hint;
+    if (img) {
+      URL.revokeObjectURL(img.src);
+      img.style.display = f ? 'block' : 'none';
+      if (f) img.src = URL.createObjectURL(f);
+    }
+  });
+  input.addEventListener('dragenter', () => zone.classList.add('over'));
+  ['dragleave', 'drop'].forEach(e => input.addEventListener(e, () => zone.classList.remove('over')));
+});
+
+fetch('/fonts').then(r => r.json()).then(({ names }) => {
+  const list = $('[name=font]');
+  list.append(...names.map(n => new Option(n, n)));
+  if (!names.length) list.append(new Option('Built-in font', ''));
+  if (names.includes('DejaVu Sans — Bold')) list.value = 'DejaVu Sans — Bold';
+});
+const year = new Date().getFullYear();
+$('[name=ring_bottom]').value = `℗ & © ${year} · ALL RIGHTS RESERVED`;
+$('[name=background_color]').addEventListener('input', () => $('[value=color]').checked = true);
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const buttons = e.target.querySelectorAll('button');
+  const previewOnly = e.submitter?.value === 'preview';
+  const message = $('#message'), bar = $('#bar'), results = $('#results');
+  const data = new FormData(e.target);
+  if (previewOnly) { data.delete('outputs'); data.append('outputs', 'png'); data.delete('audio'); }
+  $('#status').hidden = false;
+  results.replaceChildren();
+  if (!data.getAll('outputs').length) {
+    bar.hidden = true;
+    message.textContent = 'Choose at least one output.';
+    return;
+  }
+  buttons.forEach(b => b.disabled = true);
+  bar.hidden = false;
+  bar.value = 0;
+  message.textContent = 'Uploading files…';
+  try {
+    const response = await fetch('/generate', { method: 'POST', body: data });
+    let job = await response.json();
+    if (!response.ok) throw new Error(job.message);
+    while (job.state !== 'done') {
+      if (job.state === 'error') throw new Error(job.message);
+      message.textContent = job.state === 'queued' ? 'Waiting…' : `Creating… ${Math.round(job.progress * 100)}%`;
+      bar.value = job.progress;
+      await new Promise(r => setTimeout(r, 700));
+      job = await (await fetch('/job/' + job.id)).json();
+    }
+    message.textContent = 'Done.';
+    bar.hidden = true;
+    for (const name of job.files) {
+      const url = `/file/${job.id}/${name}`;
+      const video = /\.(mp4|webm)$/.test(name);
+      const view = document.createElement(video ? 'video' : 'img');
+      view.src = url;
+      if (video) { view.controls = true; view.loop = true; } else view.alt = name;
+      const link = document.createElement('a');
+      link.href = url; link.download = name;
+      const kind = { mp4: 'MP4 video', webm: 'WebM video', gif: 'GIF', png: 'PNG image' }[name.split('.').pop()];
+      link.textContent = '⬇ Download ' + kind;
+      results.append(view, link);
+    }
+    $('#status').scrollIntoView({ behavior: 'smooth' });
+  } catch (error) {
+    bar.hidden = true;
+    message.textContent = 'Error: ' + error.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+});
+</script>
+</body>
+</html>

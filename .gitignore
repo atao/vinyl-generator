@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.claude/
+
+# no media in the repository
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.psd
+*.mp4
+*.webm
+*.mp3
+*.wav
+*.m4a
+*.ogg
+*.flac
+*.zip
+
+# except the generator's own sounds
+!sounds/*.wav

@@ -1,0 +1,11 @@
+[project]
+name = "vinyl-generator"
+version = "0.1.0"
+description = "Turn a square cover into an animated spinning vinyl record"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pillow>=10.1",
+]
